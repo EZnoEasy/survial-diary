@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>蛮荒日记 - 生存</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- 顶部信息栏 -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-item">
+        <span>📅</span>
+        <span id="dayDisplay">第1天</span>
+      </div>
+      <div class="header-item">
+        <span id="timeIcon">☀️</span>
+        <span id="timeDisplay">白天</span>
+      </div>
+      <div class="header-item">
+        <span>⏰</span>
+        <span id="hourDisplay">8:00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container page-content">
+    <!-- 属性面板 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">📊</span>
+        <span>生存状态</span>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">❤️</span>生命值</span>
+          <span class="stat-value" id="hpValue">100/100</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill hp" id="hpBar" style="width: 100%"></div>
+        </div>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">⚡</span>体力</span>
+          <span class="stat-value" id="staminaValue">100/100</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill stamina" id="staminaBar" style="width: 100%"></div>
+        </div>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">🍖</span>饱食度</span>
+          <span class="stat-value" id="hungerValue">80/100</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill hunger" id="hungerBar" style="width: 80%"></div>
+        </div>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">💧</span>口渴度</span>
+          <span class="stat-value" id="thirstValue">80/100</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill thirst" id="thirstBar" style="width: 80%"></div>
+        </div>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">✨</span>士气</span>
+          <span class="stat-value" id="spiritValue">50/100</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill spirit" id="spiritBar" style="width: 50%"></div>
+        </div>
+      </div>
+      
+      <div class="stat-bar">
+        <div class="stat-header">
+          <span class="stat-name"><span class="stat-icon">🌡️</span>体温</span>
+          <span class="stat-value" id="tempValue">20°C</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-fill temperature" id="tempBar" style="width: 57%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 位置信息 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">📍</span>
+        <span id="placeTitle">当前位置: 家园</span>
+      </div>
+      <p class="place-desc" id="placeDesc">你的避难所，可以休息和制作</p>
+    </div>
+
+    <!-- 行动按钮 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">🎮</span>
+        <span>行动</span>
+      </div>
+      <div class="action-grid" id="actionGrid">
+        <!-- 动态生成 -->
+      </div>
+    </div>
+
+    <!-- 日志区域 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">📜</span>
+        <span>日志</span>
+      </div>
+      <div class="log-area" id="logArea">
+        <p style="color: #7f8c8d; font-size: 13px;">暂无日志</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tab-bar">
+    <a href="main.html" class="tab-item active">
+      <span class="tab-icon">🏠</span>
+      <span>生存</span>
+    </a>
+    <a href="map.html" class="tab-item">
+      <span class="tab-icon">🗺️</span>
+      <span>地图</span>
+    </a>
+    <a href="craft.html" class="tab-item">
+      <span class="tab-icon">🔨</span>
+      <span>制作</span>
+    </a>
+    <a href="bag.html" class="tab-item">
+      <span class="tab-icon">🎒</span>
+      <span>背包</span>
+    </a>
+  </nav>
+
+  <!-- 死亡弹窗 -->
+  <div class="death-modal" id="deathModal" style="display: none;">
+    <div class="death-content">
+      <span class="death-icon">💀</span>
+      <h2 class="death-title">你死了</h2>
+      <p class="death-desc" id="deathDesc">在荒野中生存了 1 天</p>
+      <button class="btn btn-primary btn-block" onclick="restartGame()">重新开始</button>
+    </div>
+  </div>
+
+  <script src="../js/constants.js"></script>
+  <script src="../js/items.js"></script>
+  <script src="../js/places.js"></script>
+  <script src="../js/recipes.js"></script>
+  <script src="../js/saveManager.js"></script>
+  <script src="../js/gameLogic.js"></script>
+  <script>
+    let gameState = null;
+    
+    // 加载游戏状态
+    function loadGameState() {
+      const saved = localStorage.getItem('currentGameState');
+      if (saved) {
+        gameState = JSON.parse(saved);
+      } else {
+        const loaded = loadGame();
+        if (loaded) {
+          gameState = loaded;
+        } else {
+          gameState = getNewGameState();
+        }
+      }
+      updateUI();
+    }
+    
+    // 更新UI
+    function updateUI() {
+      if (!gameState) return;
+      
+      // 时间显示
+      document.getElementById('dayDisplay').textContent = `第${gameState.time.day}天`;
+      document.getElementById('timeDisplay').textContent = gameState.time.isDay ? '白天' : '夜晚';
+      document.getElementById('timeIcon').textContent = gameState.time.isDay ? '☀️' : '🌙';
+      document.getElementById('hourDisplay').textContent = `${gameState.time.hour}:00`;
+      
+      // 属性条
+      document.getElementById('hpValue').textContent = `${gameState.hp.current}/${gameState.hp.max}`;
+      document.getElementById('hpBar').style.width = `${(gameState.hp.current / gameState.hp.max) * 100}%`;
+      
+      document.getElementById('staminaValue').textContent = `${gameState.stamina.current}/${gameState.stamina.max}`;
+      document.getElementById('staminaBar').style.width = `${(gameState.stamina.current / gameState.stamina.max) * 100}%`;
+      
+      document.getElementById('hungerValue').textContent = `${gameState.hunger.current}/100`;
+      document.getElementById('hungerBar').style.width = `${gameState.hunger.current}%`;
+      
+      document.getElementById('thirstValue').textContent = `${gameState.thirst.current}/100`;
+      document.getElementById('thirstBar').style.width = `${gameState.thirst.current}%`;
+      
+      document.getElementById('spiritValue').textContent = `${gameState.spirit.current}/100`;
+      document.getElementById('spiritBar').style.width = `${gameState.spirit.current}%`;
+      
+      document.getElementById('tempValue').textContent = `${gameState.temperature.current}°C`;
+      const tempPercent = ((gameState.temperature.current + 20) / 70) * 100;
+      document.getElementById('tempBar').style.width = `${Math.max(0, Math.min(100, tempPercent))}%`;
+      
+      // 位置信息
+      const place = places[gameState.currentPlace];
+      document.getElementById('placeTitle').textContent = `当前位置: ${place.name}`;
+      document.getElementById('placeDesc').textContent = place.description;
+      
+      // 行动按钮
+      updateActionButtons();
+      
+      // 日志
+      updateLogs();
+      
+      // 死亡检查
+      if (!gameState.isAlive) {
+        document.getElementById('deathDesc').textContent = `在荒野中生存了 ${gameState.time.day} 天`;
+        document.getElementById('deathModal').style.display = 'flex';
+      }
+      
+      // 保存
+      saveGame(gameState);
+      localStorage.setItem('currentGameState', JSON.stringify(gameState));
+    }
+    
+    // 更新行动按钮
+    function updateActionButtons() {
+      const grid = document.getElementById('actionGrid');
+      const currentPlace = gameState.currentPlace;
+      
+      let buttonsHTML = '';
+      
+      if (currentPlace === 'forest') {
+        buttonsHTML += `
+          <div class="action-btn" onclick="doAction('gather')">
+            <span class="action-icon">🌿</span>
+            <span class="action-name">采集</span>
+          </div>
+          <div class="action-btn" onclick="performAction('chop')">
+            <span class="action-icon">🪓</span>
+            <span class="action-name">伐木</span>
+          </div>
+        `;
+      } else if (currentPlace === 'river') {
+        buttonsHTML += `
+          <div class="action-btn" onclick="performAction('gather')">
+            <span class="action-icon">🌿</span>
+            <span class="action-name">采集</span>
+          </div>
+          <div class="action-btn" onclick="performAction('fish')">
+            <span class="action-icon">🎣</span>
+            <span class="action-name">捕鱼</span>
+          </div>
+        `;
+      } else if (currentPlace === 'home') {
+        buttonsHTML += `
+          <div class="action-btn" onclick="performAction('rest')">
+            <span class="action-icon">😴</span>
+            <span class="action-name">休息</span>
+          </div>
+        `;
+      }
+      
+      grid.innerHTML = buttonsHTML;
+    }
+    
+    // 更新日志
+    function updateLogs() {
+      const logArea = document.getElementById('logArea');
+      if (gameState.logs && gameState.logs.length > 0) {
+        logArea.innerHTML = gameState.logs.map(log => `
+          <div class="log-item">
+            <span class="log-time">[${log.time}]</span>
+            <span>${log.message}</span>
+          </div>
+        `).join('');
+      } else {
+        logArea.innerHTML = '<p style="color: #7f8c8d; font-size: 13px;">暂无日志</p>';
+      }
+    }
+    
+    // 执行行动
+    function doAction(action) {
+      if (!gameState.isAlive) return;
+      
+      let result;
+      switch (action) {
+        case 'gather':
+          result = gatherResource(gameState);
+          break;
+        case 'chop':
+          result = chopWood(gameState);
+          break;
+        case 'fish':
+          result = fish(gameState);
+          break;
+        case 'rest':
+          result = rest(gameState);
+          break;
+        default:
+          return;
+      }
+      
+      if (result.success) {
+        gameState = result.state;
+        updateUI();
+      } else {
+        showToast(result.reason);
+      }
+    }
+    
+    // 显示提示
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+    
+    // 重新开始
+    function restartGame() {
+      if (confirm('确定要重新开始游戏吗？')) {
+        deleteSave();
+        gameState = getNewGameState();
+        document.getElementById('deathModal').style.display = 'none';
+        updateUI();
+        showToast('新游戏开始');
+      }
+    }
+    
+    // 初始化
+    loadGameState();
+  </script>
+</body>
+</html>

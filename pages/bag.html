@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>蛮荒日记 - 背包</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <span>🎒 背包</span>
+    </div>
+  </header>
+
+  <div class="container page-content">
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">🎒</span>
+        <span id="bagTitle">背包 (0/20)</span>
+      </div>
+    </div>
+
+    <div id="bagContent"></div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="main.html" class="tab-item"><span class="tab-icon">🏠</span><span>生存</span></a>
+    <a href="map.html" class="tab-item"><span class="tab-icon">🗺️</span><span>地图</span></a>
+    <a href="craft.html" class="tab-item"><span class="tab-icon">🔨</span><span>制作</span></a>
+    <a href="bag.html" class="tab-item active"><span class="tab-icon">🎒</span><span>背包</span></a>
+  </nav>
+
+  <script src="../js/constants.js"></script>
+  <script src="../js/items.js"></script>
+  <script src="../js/places.js"></script>
+  <script src="../js/recipes.js"></script>
+  <script src="../js/saveManager.js"></script>
+  <script src="../js/gameLogic.js"></script>
+  <script>
+    let gameState = null;
+
+    function loadData() {
+      const saved = localStorage.getItem('currentGameState');
+      if (saved) {
+        gameState = JSON.parse(saved);
+      } else {
+        window.location.href = '../index.html';
+        return;
+      }
+
+      document.getElementById('bagTitle').textContent = `背包 (${gameState.bag.items.length}/${gameState.bag.capacity})`;
+
+      const contentEl = document.getElementById('bagContent');
+
+      if (gameState.bag.items.length === 0) {
+        contentEl.innerHTML = '<div class="empty-state"><span class="empty-icon">🎒</span><p class="empty-text">背包是空的</p></div>';
+        return;
+      }
+
+      contentEl.innerHTML = '<div class="card"><div class="item-grid">' +
+        gameState.bag.items.map(item => {
+          const itemData = items[item.itemId];
+          const durabilityPercent = itemData?.durability ? Math.round(((item.durability || itemData.durability) / itemData.durability) * 100) : null;
+          return `
+            <div class="item-slot" onclick="doUseItem('${item.itemId}')">
+              <span class="item-icon">${itemData?.icon || '❓'}</span>
+              <span class="item-name">${itemData?.name || item.itemId}</span>
+              ${itemData?.stackable ? `<span class="item-count">${item.count}</span>` : ''}
+              ${durabilityPercent !== null ? `
+                <div class="item-durability">
+                  <div class="item-durability-fill" style="width: ${durabilityPercent}%; background: ${durabilityPercent > 50 ? '#27ae60' : durabilityPercent > 20 ? '#f39c12' : '#e74c3c'}"></div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') +
+        '</div></div>';
+    }
+
+    function doUseItem(itemId) {
+      const itemData = items[itemId];
+      if (!itemData?.canUse) {
+        showToast('该物品无法使用');
+        return;
+      }
+
+      const result = useItem(gameState, itemId);
+      if (result.success) {
+        gameState = result.state;
+        localStorage.setItem('currentGameState', JSON.stringify(gameState));
+        saveGame(gameState);
+        showToast(`使用了${itemData.name}`);
+        loadData();
+      } else {
+        showToast(result.reason);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

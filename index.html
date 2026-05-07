@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>蛮荒日记 - Survival Diary</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="index-container">
+    <div class="logo-area">
+      <span class="logo-icon">🏕️</span>
+      <h1 class="logo-title">蛮荒日记</h1>
+      <p class="logo-subtitle">Survival Diary</p>
+    </div>
+    
+    <div class="menu-area">
+      <button id="continueBtn" class="btn btn-primary btn-lg btn-block menu-btn" style="display: none;">
+        <span>▶️</span>
+        <span>继续游戏</span>
+      </button>
+      
+      <button id="newGameBtn" class="btn btn-primary btn-lg btn-block menu-btn">
+        <span>🎮</span>
+        <span id="newGameText">开始游戏</span>
+      </button>
+      
+      <button id="deleteBtn" class="btn btn-danger btn-lg btn-block menu-btn" style="display: none;">
+        <span>🗑️</span>
+        <span>删除存档</span>
+      </button>
+    </div>
+    
+    <div class="footer">
+      <p class="version">MVP v0.1</p>
+      <p class="tip">在荒野中生存下去</p>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/recipes.js"></script>
+  <script src="js/saveManager.js"></script>
+  <script src="js/gameLogic.js"></script>
+  <script>
+    // 检查存档
+    const hasSavedGame = hasSave();
+    
+    if (hasSavedGame) {
+      document.getElementById('continueBtn').style.display = 'flex';
+      document.getElementById('deleteBtn').style.display = 'flex';
+      document.getElementById('newGameText').textContent = '新游戏';
+    }
+    
+    // 继续游戏
+    document.getElementById('continueBtn')?.addEventListener('click', () => {
+      window.location.href = 'pages/main.html';
+    });
+    
+    // 新游戏
+    document.getElementById('newGameBtn').addEventListener('click', () => {
+      if (hasSavedGame) {
+        if (!confirm('开始新游戏会覆盖现有存档，是否继续？')) {
+          return;
+        }
+        deleteSave();
+      }
+      
+      // 初始化新游戏
+      const initialState = getNewGameState();
+      localStorage.setItem('currentGameState', JSON.stringify(initialState));
+      localStorage.setItem('isNewGame', 'true');
+      
+      window.location.href = 'pages/main.html';
+    });
+    
+    // 删除存档
+    document.getElementById('deleteBtn')?.addEventListener('click', () => {
+      if (confirm('删除后无法恢复，是否继续？')) {
+        const result = deleteSave();
+        if (result.success) {
+          alert('存档已删除');
+          location.reload();
+        } else {
+          alert('删除失败');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

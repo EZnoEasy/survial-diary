@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>蛮荒日记 - 制作</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <span>🔨 制作</span>
+    </div>
+  </header>
+
+  <div class="container page-content">
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-icon">🔨</span>
+        <span>制作</span>
+      </div>
+    </div>
+
+    <div id="recipeList"></div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="main.html" class="tab-item"><span class="tab-icon">🏠</span><span>生存</span></a>
+    <a href="map.html" class="tab-item"><span class="tab-icon">🗺️</span><span>地图</span></a>
+    <a href="craft.html" class="tab-item active"><span class="tab-icon">🔨</span><span>制作</span></a>
+    <a href="bag.html" class="tab-item"><span class="tab-icon">🎒</span><span>背包</span></a>
+  </nav>
+
+  <script src="../js/constants.js"></script>
+  <script src="../js/items.js"></script>
+  <script src="../js/places.js"></script>
+  <script src="../js/recipes.js"></script>
+  <script src="../js/saveManager.js"></script>
+  <script src="../js/gameLogic.js"></script>
+  <script>
+    let gameState = null;
+
+    function loadData() {
+      const saved = localStorage.getItem('currentGameState');
+      if (saved) {
+        gameState = JSON.parse(saved);
+      } else {
+        window.location.href = '../index.html';
+        return;
+      }
+
+      const listEl = document.getElementById('recipeList');
+      const recipeData = Object.values(recipes);
+
+      if (recipeData.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><span class="empty-icon">🔨</span><p class="empty-text">暂无配方</p></div>';
+        return;
+      }
+
+      listEl.innerHTML = recipeData.map(recipe => {
+        const canMake = canCraft(recipe.id, gameState.bag.items);
+        const outputItem = items[recipe.output?.itemId];
+        const materialsText = recipe.materials.map(m => {
+          const matItem = items[m.itemId];
+          const hasCount = gameState.bag.items.find(i => i.itemId === m.itemId)?.count || 0;
+          return `${matItem.name}${hasCount}/${m.count}`;
+        }).join(', ');
+
+        return `
+          <div class="recipe-item">
+            <div class="recipe-icon">${outputItem?.icon || '❓'}</div>
+            <div class="recipe-info">
+              <div class="recipe-name">${recipe.name}</div>
+              <div class="recipe-materials">${materialsText}</div>
+            </div>
+            <button class="recipe-btn" onclick="doCraft('${recipe.id}')" ${!canMake ? 'disabled' : ''}>制作</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function doCraft(recipeId) {
+      const result = craftItem(gameState, recipeId, recipes);
+      if (result.success) {
+        gameState = result.state;
+        localStorage.setItem('currentGameState', JSON.stringify(gameState));
+        saveGame(gameState);
+        const outputName = items[result.output.itemId]?.name || '物品';
+        showToast(`制作了${outputName}`);
+        loadData();
+      } else {
+        showToast(result.reason);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
